@@ -79,9 +79,15 @@ public enum UsageFormat {
         value.map { "\($0)%" } ?? "–"
     }
 
+    /// Clamped, because converting an out-of-range Double to Int crashes.
+    private static func wholeSeconds(from start: Date, to end: Date) -> Int {
+        let seconds = end.timeIntervalSince(start)
+        return seconds.isNaN ? 0 : Int(min(max(seconds, -1e10), 1e10))
+    }
+
     public static func countdown(to date: Date?, now: Date) -> String {
         guard let date else { return "No reset time given" }
-        let seconds = Int(date.timeIntervalSince(now))
+        let seconds = wholeSeconds(from: now, to: date)
         guard seconds > 0 else { return "Window reset, waiting for new data" }
         let minutes = max(1, seconds / 60)
         let (d, h, m) = (minutes / 1440, minutes % 1440 / 60, minutes % 60)
@@ -92,7 +98,7 @@ public enum UsageFormat {
 
     public static func updated(_ date: Date?, now: Date) -> String {
         guard let date else { return "Never updated" }
-        let minutes = max(0, Int(now.timeIntervalSince(date)) / 60)
+        let minutes = max(0, wholeSeconds(from: date, to: now) / 60)
         if minutes < 1 { return "Updated just now" }
         if minutes < 60 { return "Updated \(minutes) min ago" }
         if minutes < 1440 { return "Updated \(minutes / 60) hr ago" }
@@ -104,4 +110,13 @@ public enum AppPaths {
     /// Shared with scripts/statusline.sh, which writes claude.json here.
     public static let dataDirectory = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent(".punpun-me-token", isDirectory: true)
+}
+
+extension UsageSnapshot {
+    /// Saves the snapshot so that only the current user can read it.
+    func save(to url: URL) {
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        try? data.write(to: url, options: .atomic)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
 }

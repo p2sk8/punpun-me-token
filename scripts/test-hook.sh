@@ -2,7 +2,7 @@
 # Tests the hook scripts in a throwaway HOME. Never touches your real settings.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-export HOME; HOME=$(mktemp -d)
+export HOME; HOME=$(mktemp -d) || exit 1
 trap 'rm -rf "$HOME"' EXIT
 mkdir -p "$HOME/.claude"
 s="$HOME/.claude/settings.json"; f="$HOME/.punpun-me-token/claude.json"; hook="$HOME/.punpun-me-token/statusline.sh"
@@ -24,6 +24,8 @@ check "one window missing keeps the other" "5h 50% · 7d 41%" "$(printf '%s' "$o
 check "rate_limits missing keeps both" "5h 50% · 7d 41%" "$(echo '{}' | "$hook")"
 jq -c ".five_hour.resets_at=$past" "$f" >"$HOME/t" && mv "$HOME/t" "$f"
 check "expired shows dash" "5h – · 7d 41%" "$(echo '{}' | "$hook")"
+huge='{"rate_limits":{"five_hour":{"used_percentage":1e300,"resets_at":1e300},"seven_day":{"used_percentage":5,"resets_at":1e300}}}'
+check "absurd values are ignored" "5h – · 7d 41%" "$(printf '%s' "$huge" | "$hook")"
 check "bad input still prints" "5h – · 7d –" "$(echo 'nope' | "$hook")"
 check "no temp files left" 0 "$(find "$HOME/.punpun-me-token" -name '.claude.*' | wc -l | tr -d ' ')"
 "$here/uninstall-hook.sh" >/dev/null

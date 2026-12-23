@@ -129,7 +129,7 @@ public final class AntigravityProvider: UsageProvider {
             switch result {
             case .success(let new):
                 snapshot = new
-                save(new)
+                new.save(to: cacheURL)
                 if isRunning {
                     isStale = false
                     message = nil
@@ -159,8 +159,4 @@ public final class AntigravityProvider: UsageProvider {
         onChange?()
     }
 
-    private func save(_ snapshot: UsageSnapshot) {
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        try? data.write(to: cacheURL, options: .atomic)
-    }
 }

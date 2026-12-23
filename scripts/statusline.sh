@@ -18,7 +18,9 @@ if [ -n "$jq" ]; then
   result=$(printf '%s' "$input" | "$jq" -r --arg old "$old" '
     now as $now
     | def valid: type == "object" and (.used_percentage | type) == "number"
-        and (.resets_at | type) == "number" and .resets_at > $now;
+        and (.resets_at | type) == "number" and .resets_at > $now
+        # Reject nonsense: the longest window is 7 days.
+        and .resets_at < $now + 31 * 86400 and .used_percentage >= 0 and .used_percentage <= 1000;
       def pick: if valid then {used_percentage, resets_at} else null end;
       def show: if . then "\(.used_percentage | round)%" else "–" end;
       ($old | try fromjson catch {} | if type == "object" then . else {} end) as $saved

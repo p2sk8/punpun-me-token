@@ -200,7 +200,7 @@ public final class ClaudeProvider: UsageProvider {
             switch result {
             case .success(let new):
                 polled = new
-                if let data = try? JSONEncoder().encode(new) { try? data.write(to: cacheURL, options: .atomic) }
+                new.save(to: cacheURL)
                 finish(nil)
             case .failure(CommandLineTool.Failure.timedOut):
                 finish("claude timed out")

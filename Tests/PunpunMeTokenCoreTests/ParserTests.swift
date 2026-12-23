@@ -121,6 +121,25 @@ final class ParserTests: XCTestCase {
                        [.normal, .normal, .warning, .warning, .critical, .critical])
     }
 
+    func testAbsurdValuesDoNotCrash() throws {
+        for sign in ["", "-"] {
+            let json = #"{"five_hour":{"used_percentage":\#(sign)1e300,"resets_at":\#(sign)1e300},"updated_at":\#(sign)1e300}"#
+            let snapshot = try ClaudeParser.parse(Data(json.utf8))
+            let limit = snapshot.groups[0].limits[0]
+            _ = limit.displayPercent(at: now)
+            _ = UsageFormat.countdown(to: limit.resetsAt, now: now)
+            _ = UsageFormat.updated(snapshot.updatedAt, now: now)
+        }
+    }
+
+    func testSavedSnapshotIsPrivate() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        ClaudeParser.empty.save(to: url)
+        let mode = try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int
+        XCTAssertEqual(mode, 0o600)
+    }
+
     func testFormatting() {
         XCTAssertEqual(UsageFormat.percent(nil), "–")
         XCTAssertEqual(UsageFormat.percent(0), "0%")
