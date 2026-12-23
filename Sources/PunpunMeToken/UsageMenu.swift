@@ -1,4 +1,4 @@
-import AIUsageCore
+import PunpunMeTokenCore
 import SwiftUI
 
 struct UsageMenu: View {

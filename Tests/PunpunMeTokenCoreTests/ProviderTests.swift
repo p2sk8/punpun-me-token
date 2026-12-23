@@ -1,5 +1,5 @@
 import XCTest
-@testable import AIUsageCore
+@testable import PunpunMeTokenCore
 
 @MainActor
 final class ProviderTests: XCTestCase {

@@ -1,9 +1,9 @@
-import AIUsageCore
+import PunpunMeTokenCore
 import ServiceManagement
 import SwiftUI
 
 @main
-struct AIUsageApp: App {
+struct PunpunMeTokenApp: App {
     @StateObject private var model = UsageModel()
 
     var body: some Scene {
@@ -57,6 +57,6 @@ final class UsageModel: ObservableObject {
         }
         let status = SMAppService.mainApp.status
         launchAtLogin = status == .enabled
-        if status == .requiresApproval { loginError = "Allow AI Usage in System Settings > Login Items" }
+        if status == .requiresApproval { loginError = "Allow Punpun Me Token in System Settings > Login Items" }
     }
 }

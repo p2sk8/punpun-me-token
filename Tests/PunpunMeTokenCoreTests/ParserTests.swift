@@ -1,5 +1,5 @@
 import XCTest
-@testable import AIUsageCore
+@testable import PunpunMeTokenCore
 
 final class ParserTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_798_019_000)

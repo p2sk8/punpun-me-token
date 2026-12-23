@@ -1,8 +1,8 @@
 #!/bin/bash
-# Claude Code statusLine hook for AI Usage.
-# Saves only rate_limits.five_hour / seven_day plus a timestamp to ~/.ai-usage/claude.json.
+# Claude Code statusLine hook for Punpun Me Token.
+# Saves only rate_limits.five_hour / seven_day plus a timestamp to ~/.punpun-me-token/claude.json.
 umask 077
-dir="$HOME/.ai-usage"
+dir="$HOME/.punpun-me-token"
 out="$dir/claude.json"
 input=$(cat)
 
@@ -39,7 +39,7 @@ if [ -n "$jq" ]; then
   fi
 fi
 
-# If a statusLine existed before AI Usage, show its output instead of ours.
+# If a statusLine existed before Punpun Me Token, show its output instead of ours.
 if [ -s "$dir/wrapped-command" ]; then
   printf '%s' "$input" | /bin/sh -c "$(cat "$dir/wrapped-command")"
 else

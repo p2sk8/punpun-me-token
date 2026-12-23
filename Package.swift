@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "AIUsage",
+    name: "PunpunMeToken",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "AIUsageCore"),
-        .executableTarget(name: "AIUsage", dependencies: ["AIUsageCore"]),
-        .testTarget(name: "AIUsageCoreTests", dependencies: ["AIUsageCore"]),
+        .target(name: "PunpunMeTokenCore"),
+        .executableTarget(name: "PunpunMeToken", dependencies: ["PunpunMeTokenCore"]),
+        .testTarget(name: "PunpunMeTokenCoreTests", dependencies: ["PunpunMeTokenCore"]),
     ]
 )

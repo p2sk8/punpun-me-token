@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 export HOME; HOME=$(mktemp -d)
 trap 'rm -rf "$HOME"' EXIT
 mkdir -p "$HOME/.claude"
-s="$HOME/.claude/settings.json"; f="$HOME/.ai-usage/claude.json"; hook="$HOME/.ai-usage/statusline.sh"
+s="$HOME/.claude/settings.json"; f="$HOME/.punpun-me-token/claude.json"; hook="$HOME/.punpun-me-token/statusline.sh"
 later=$(($(date +%s) + 3600)); past=$(($(date +%s) - 10)); failures=0
 window() { jq -nc --argjson u "$1" --argjson r "$later" '{used_percentage: $u, resets_at: $r, extra: 1}'; }
 both=$(jq -nc --argjson a "$(window 33.6)" --argjson b "$(window 41)" '{email: "x", rate_limits: {five_hour: $a, seven_day: $b}}')
@@ -25,7 +25,7 @@ check "rate_limits missing keeps both" "5h 50% · 7d 41%" "$(echo '{}' | "$hook"
 jq -c ".five_hour.resets_at=$past" "$f" >"$HOME/t" && mv "$HOME/t" "$f"
 check "expired shows dash" "5h – · 7d 41%" "$(echo '{}' | "$hook")"
 check "bad input still prints" "5h – · 7d –" "$(echo 'nope' | "$hook")"
-check "no temp files left" 0 "$(find "$HOME/.ai-usage" -name '.claude.*' | wc -l | tr -d ' ')"
+check "no temp files left" 0 "$(find "$HOME/.punpun-me-token" -name '.claude.*' | wc -l | tr -d ' ')"
 "$here/uninstall-hook.sh" >/dev/null
 check "uninstall restores settings" "$(jq -S . "$HOME/before")" "$(jq -S . "$s")"
 

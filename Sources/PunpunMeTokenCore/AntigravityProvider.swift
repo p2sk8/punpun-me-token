@@ -175,7 +175,7 @@ enum AgyCommand {
     static func usage(_ executable: URL, timeout: TimeInterval = 30) throws -> Data {
         // A file, not a pipe: a background child of agy could hold a pipe open forever.
         let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("ai-usage-\(UUID().uuidString).json")
+            .appendingPathComponent("punpun-me-token-\(UUID().uuidString).json")
         FileManager.default.createFile(atPath: output.path, contents: nil, attributes: [.posixPermissions: 0o600])
         defer { try? FileManager.default.removeItem(at: output) }
         let handle = try FileHandle(forWritingTo: output)

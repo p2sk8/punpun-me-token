@@ -1,11 +1,11 @@
 #!/bin/bash
-# Adds the AI Usage statusLine hook to Claude Code, keeping every other setting.
+# Adds the Punpun Me Token statusLine hook to Claude Code, keeping every other setting.
 set -euo pipefail
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)
-dir="$HOME/.ai-usage"
+dir="$HOME/.punpun-me-token"
 settings="$HOME/.claude/settings.json"
-hook='"$HOME/.ai-usage/statusline.sh"'
+hook='"$HOME/.punpun-me-token/statusline.sh"'
 export PATH="/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin"
 command -v jq >/dev/null || { echo "jq is required (built into macOS 15 and later)." >&2; exit 1; }
 

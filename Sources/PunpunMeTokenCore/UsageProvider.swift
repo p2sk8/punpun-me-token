@@ -103,5 +103,5 @@ public enum UsageFormat {
 public enum AppPaths {
     /// Shared with scripts/statusline.sh, which writes claude.json here.
     public static let dataDirectory = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent(".ai-usage", isDirectory: true)
+        .appendingPathComponent(".punpun-me-token", isDirectory: true)
 }
