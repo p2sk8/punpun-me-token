@@ -2,6 +2,10 @@
 
 A macOS 14+ menu bar app showing how much of your Claude and Antigravity limits you have used, e.g. `C 34% · A 12%`. `C` is Claude's 5-hour window. `A` is Antigravity's most-used limit. `–` means unknown.
 
+Pick a theme in the dropdown: P2SK8 Cobalt (default), Native Glass, Catppuccin Mocha or Retro Terminal. They match [WhereIsPP](https://github.com/p2sk8/WhereIsPP).
+
+![The dropdown in P2SK8 Cobalt, Catppuccin Mocha, Retro Terminal, and Native Glass in light and dark](docs/themes.png)
+
 ## Install
 
 Needs Xcode or the Command Line Tools, `jq` (built into macOS 15+), and the Claude Code (`claude`) and Antigravity (`agy`) CLIs, both signed in.
