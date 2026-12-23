@@ -36,7 +36,7 @@ final class ProviderTests: XCTestCase {
     }
 
     func testClaudeNoticesEachAtomicReplacement() throws {
-        let provider = ClaudeProvider(directory: directory)
+        let provider = ClaudeProvider(directory: directory, pollsUsage: false)
         provider.start()
         XCTAssertNil(provider.headlinePercent(at: Date()))
         for percent in [10, 20] {
@@ -47,5 +47,11 @@ final class ProviderTests: XCTestCase {
             try Data(json.utf8).write(to: directory.appendingPathComponent("claude.json"), options: .atomic)
             wait(for: [changed], timeout: 3)
         }
+    }
+
+    func testProcessDetectionMatchesWholeName() {
+        let ownName = ProcessInfo.processInfo.processName
+        XCTAssertTrue(CommandLineTool.isRunning(ownName))
+        XCTAssertFalse(CommandLineTool.isRunning(String(ownName.dropLast())))
     }
 }

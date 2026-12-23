@@ -4,7 +4,7 @@ A macOS 14+ menu bar app showing how much of your Claude and Antigravity limits 
 
 ## Install
 
-Needs Xcode or the Command Line Tools, `jq` (built into macOS 15+), and the Antigravity CLI `agy`, signed in.
+Needs Xcode or the Command Line Tools, `jq` (built into macOS 15+), and the Claude Code (`claude`) and Antigravity (`agy`) CLIs, both signed in.
 
 ```bash
 ./build.sh
@@ -18,10 +18,12 @@ Then move `dist/Punpun Me Token.app` to `/Applications` and open it. Do this bef
 
 ## Where the numbers come from
 
-- **Claude:** Claude Code's official `statusLine` hook runs `~/.punpun-me-token/statusline.sh`, which saves the two limits to `~/.punpun-me-token/claude.json`. They update only when Claude Code runs the hook, after a reply in a terminal session. If you already had a statusLine, its output is still shown.
+- **Claude:** two official sources, and the newer one wins.
+  - `claude -p "/usage"` runs every 60 seconds while the Claude app or a terminal `claude` session is open. It covers the desktop app, calls no model and saves no chat. Its output is plain text, so a Claude Code update could change it. If that happens, the last value is marked stale.
+  - Claude Code's `statusLine` hook runs `~/.punpun-me-token/statusline.sh` after each reply in a terminal session, which saves the two limits to `~/.punpun-me-token/claude.json`. If you already had a statusLine, its output is still shown.
 - **Antigravity:** runs `agy usage --json` every 60 seconds while the Antigravity app is open. When it is closed, the last value is marked stale.
 
-The app makes no network connections and reads no credentials. `agy` uses its own sign-in and contacts Google to fetch the quota.
+The app makes no network connections and reads no credentials. `claude` and `agy` use their own sign-ins and contact Anthropic and Google to fetch the numbers.
 
 ## Tests
 

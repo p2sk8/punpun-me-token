@@ -37,6 +37,55 @@ final class ParserTests: XCTestCase {
         XCTAssertThrowsError(try ClaudeParser.parse(Data("{".utf8)))
     }
 
+    // MARK: Claude /usage
+
+    private func usage(_ text: String, error: Bool = false, at date: Date? = nil) throws -> [UsageLimit] {
+        let data = try JSONSerialization.data(withJSONObject: ["is_error": error, "result": text])
+        return try ClaudeParser.parseUsageCommand(data, now: date ?? now).groups[0].limits
+    }
+
+    func testUsageCommandNormal() throws {
+        let limits = try usage("""
+        You are currently using your subscription to power your Claude Code usage
+
+        Current session: 46% used · 4h 28m of 5h · resets Dec 23 at 5:30pm (Asia/Bangkok)
+        Current week (all models): 51% used · day 4 of 7 · resets Dec 27 at 11am (Asia/Bangkok)
+
+          86%  Start fresh when you switch tasks
+        """)
+        XCTAssertEqual(limits.map { $0.displayPercent(at: now) }, [46, 51])
+        XCTAssertEqual(limits.map(\.resetsAt), [Date(timeIntervalSince1970: 1_798_021_800), Date(timeIntervalSince1970: 1_798_344_000)])
+    }
+
+    func testUsageCommandResetAcrossNewYear() throws {
+        let newYearsEve = Date(timeIntervalSince1970: 1_798_700_400) // 2026-12-31 07:00 UTC
+        let limit = try usage("Current session: 5% used · resets Jan 1 at 1am (UTC)", at: newYearsEve)[0]
+        XCTAssertEqual(limit.resetsAt, Date(timeIntervalSince1970: 1_798_765_200))
+    }
+
+    func testUsageCommandMissingOrUnreadableIsUnknown() throws {
+        let limits = try usage("Current session: 46% used · resets soon\nCurrent week (all models): 51% used · resets Dec 27 at 11am (Asia/Bangkok)")
+        XCTAssertEqual(limits.map { $0.displayPercent(at: now) }, [nil, 51])
+        XCTAssertThrowsError(try usage("Something else entirely"))
+        XCTAssertThrowsError(try usage("Current session: 46% used", error: true))
+    }
+
+    func testUsageCommandExpiredIsUnknown() throws {
+        XCTAssertNil(try usage("Current session: 46% used · resets Dec 23 at 9am (Asia/Bangkok)")[0].displayPercent(at: now))
+    }
+
+    func testMergePrefersNewerAndFillsGaps() throws {
+        let hook = try ClaudeParser.parse(Data(#"{"five_hour":{"used_percentage":44,"resets_at":1798021800},"seven_day":{"used_percentage":50,"resets_at":1798344000},"updated_at":1798018000}"#.utf8))
+        let newer = UsageSnapshot(groups: [UsageGroup(id: "claude", name: nil, limits: [
+            UsageLimit(id: "five_hour", name: "5-hour", usedPercent: 46, resetsAt: now.addingTimeInterval(600)),
+            UsageLimit(id: "seven_day", name: "Weekly", usedPercent: nil, resetsAt: nil),
+        ])], updatedAt: now)
+        for merged in [ClaudeParser.merge(hook, newer, now: now), ClaudeParser.merge(newer, hook, now: now)] {
+            XCTAssertEqual(merged.groups[0].limits.map { $0.displayPercent(at: now) }, [46, 50])
+            XCTAssertEqual(merged.updatedAt, now)
+        }
+    }
+
     // MARK: Antigravity
 
     func testAntigravityNormal() throws {

@@ -111,7 +111,7 @@ public final class AntigravityProvider: UsageProvider {
             fail("Antigravity is closed")
             return
         }
-        guard let agy = AgyCommand.locate() else {
+        guard let agy = CommandLineTool.locate("agy") else {
             fail("agy CLI not found")
             return
         }
@@ -119,7 +119,11 @@ public final class AntigravityProvider: UsageProvider {
         isPolling = true
         Task {
             let result = await Task.detached(priority: .utility) {
-                Result { try AntigravityParser.parse(AgyCommand.usage(agy), now: Date()) }
+                Result { 
+                    let output = try CommandLineTool.run(agy, ["usage", "--json"],
+                                                         in: FileManager.default.temporaryDirectory)
+                    return try AntigravityParser.parse(output, now: Date())
+                }
             }.value
             isPolling = false
             switch result {
@@ -133,7 +137,7 @@ public final class AntigravityProvider: UsageProvider {
                 } else {
                     fail("Antigravity is closed")
                 }
-            case .failure(AgyCommand.Failure.timedOut):
+            case .failure(CommandLineTool.Failure.timedOut):
                 fail("agy timed out")
             case .failure:
                 fail("agy returned no usage. Try running: agy usage")
@@ -158,45 +162,5 @@ public final class AntigravityProvider: UsageProvider {
     private func save(_ snapshot: UsageSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: cacheURL, options: .atomic)
-    }
-}
-
-/// Runs the official Antigravity CLI. This app opens no network connections itself.
-enum AgyCommand {
-    enum Failure: Error { case timedOut, exit(Int32) }
-
-    static func locate() -> URL? {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        return ["\(home)/.local/bin/agy", "/opt/homebrew/bin/agy", "/usr/local/bin/agy"]
-            .first(where: FileManager.default.isExecutableFile(atPath:))
-            .map(URL.init(fileURLWithPath:))
-    }
-
-    static func usage(_ executable: URL, timeout: TimeInterval = 30) throws -> Data {
-        // A file, not a pipe: a background child of agy could hold a pipe open forever.
-        let output = FileManager.default.temporaryDirectory
-            .appendingPathComponent("punpun-me-token-\(UUID().uuidString).json")
-        FileManager.default.createFile(atPath: output.path, contents: nil, attributes: [.posixPermissions: 0o600])
-        defer { try? FileManager.default.removeItem(at: output) }
-        let handle = try FileHandle(forWritingTo: output)
-        defer { try? handle.close() }
-
-        let process = Process()
-        process.executableURL = executable
-        process.arguments = ["usage", "--json"]
-        process.currentDirectoryURL = FileManager.default.temporaryDirectory
-        process.standardInput = FileHandle.nullDevice
-        process.standardOutput = handle
-        process.standardError = FileHandle.nullDevice
-        let done = DispatchSemaphore(value: 0)
-        process.terminationHandler = { _ in done.signal() }
-        try process.run()
-        if done.wait(timeout: .now() + timeout) == .timedOut {
-            process.terminate()
-            if done.wait(timeout: .now() + 2) == .timedOut { kill(process.processIdentifier, SIGKILL) }
-            throw Failure.timedOut
-        }
-        guard process.terminationStatus == 0 else { throw Failure.exit(process.terminationStatus) }
-        return try Data(contentsOf: output)
     }
 }
