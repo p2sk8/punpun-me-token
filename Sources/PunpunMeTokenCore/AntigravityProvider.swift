@@ -146,7 +146,10 @@ public final class AntigravityProvider: UsageProvider {
     }
 
     public func headlinePercent(at now: Date) -> Int? {
-        snapshot.groups.flatMap(\.limits).compactMap { $0.displayPercent(at: now) }.max()
+        let gemini = snapshot.groups.first { $0.name?.localizedCaseInsensitiveContains("gemini") == true }
+        let fiveHour = gemini?.limits.first { $0.id == "gemini-5h" || $0.name == "5-hour" }
+            ?? snapshot.groups.flatMap(\.limits).first { $0.id == "gemini-5h" }
+        return fiveHour?.displayPercent(at: now)
     }
 
     private var isRunning: Bool {

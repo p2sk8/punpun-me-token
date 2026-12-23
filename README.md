@@ -1,6 +1,6 @@
 # Punpun Me Token
 
-A macOS 14+ menu bar app showing how much of your Claude and Antigravity limits you have used, e.g. `C 34% · A 12%`. `C` is Claude's 5-hour window. `A` is Antigravity's most-used limit. `–` means unknown.
+A macOS 14+ menu bar app showing how much of your Claude and Antigravity limits you have used, e.g. `C 34% · A 12%`. `C` is Claude's 5-hour window. `A` is Antigravity's Gemini 5-hour window. `–` means unknown.
 
 Pick a theme in the dropdown: P2SK8 Cobalt (default), Native Glass, Catppuccin Mocha or Retro Terminal. They match [WhereIsPP](https://github.com/p2sk8/WhereIsPP).
 

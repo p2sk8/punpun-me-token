@@ -26,7 +26,26 @@ final class ProviderTests: XCTestCase {
         provider.start()
         XCTAssertTrue(provider.isStale)
         XCTAssertEqual(provider.message, "Antigravity is closed")
-        XCTAssertEqual(provider.headlinePercent(at: now), 12, "expired limits must not count")
+        XCTAssertNil(provider.headlinePercent(at: now), "expired 5-hour limit must not fall back to weekly")
+    }
+
+    func testAntigravityHeadlineUsesGeminiFiveHour() throws {
+        let now = Date()
+        let saved = UsageSnapshot(groups: [
+            UsageGroup(id: "0", name: "Gemini Models", limits: [
+                UsageLimit(id: "gemini-weekly", name: "Weekly", usedPercent: 17, resetsAt: now.addingTimeInterval(600)),
+                UsageLimit(id: "gemini-5h", name: "5-hour", usedPercent: 4, resetsAt: now.addingTimeInterval(600)),
+            ]),
+            UsageGroup(id: "1", name: "Claude and GPT models", limits: [
+                UsageLimit(id: "3p-weekly", name: "Weekly", usedPercent: 50, resetsAt: now.addingTimeInterval(600)),
+                UsageLimit(id: "3p-5h", name: "5-hour", usedPercent: 100, resetsAt: now.addingTimeInterval(600)),
+            ]),
+        ], updatedAt: now)
+        try JSONEncoder().encode(saved).write(to: directory.appendingPathComponent("antigravity.json"))
+
+        let provider = AntigravityProvider(directory: directory, bundleID: "invalid.not-running")
+        provider.start()
+        XCTAssertEqual(provider.headlinePercent(at: now), 4)
     }
 
     func testClosedAntigravityWithoutHistoryIsUnknown() {
