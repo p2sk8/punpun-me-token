@@ -25,7 +25,7 @@ Then move `dist/Punpun Me Token.app` to `/Applications` and open it. Do this bef
 - **Claude:** two official sources, and the newer one wins.
   - `claude -p "/usage"` runs every 60 seconds while the Claude app or a terminal `claude` session is open. It covers the desktop app, calls no model and saves no chat. Its output is plain text, so a Claude Code update could change it. If that happens, the last value is marked stale.
   - Claude Code's `statusLine` hook runs `~/.punpun-me-token/statusline.sh` after each reply in a terminal session, which saves the two limits to `~/.punpun-me-token/claude.json`. If you already had a statusLine, its output is still shown.
-- **Antigravity:** runs `agy usage --json` every 60 seconds while the Antigravity app is open. When it is closed, the last value is marked stale.
+- **Antigravity:** runs `agy usage --json` every 60 seconds, whether the Antigravity app is open or not, and checks again soon after the Mac wakes up. After repeated failures it waits longer between checks, and marks the last value stale if a check fails or is more than 5 minutes old.
 
 The app makes no network connections and reads no credentials. `claude` and `agy` use their own sign-ins and contact Anthropic and Google to fetch the numbers.
 
